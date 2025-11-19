@@ -235,7 +235,7 @@ PSL1GHT_CreateRenderer(SDL_Window *window, Uint32 flags)
     renderer->DestroyTexture = PSL1GHT_DestroyTexture;
     renderer->DestroyRenderer = PSL1GHT_DestroyRenderer;
     renderer->info = PSL1GHT_RenderDriver.info;
-    renderer->info.flags = (SDL_RENDERER_ACCELERATED | SDL_RENDERER_TARGETTEXTURE);
+    renderer->info.flags = (SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     renderer->driverdata = data;
     renderer->window = window;
 
@@ -790,6 +790,7 @@ PSL1GHT_RenderPresent(SDL_Renderer * renderer)
 {
     PSL1GHT_RenderData *data = (PSL1GHT_RenderData *) renderer->driverdata;
 
+    rsxFinish(data->context, 0);
     if (data->first_fb)
     {
         gcmResetFlipStatus();
@@ -801,6 +802,9 @@ PSL1GHT_RenderPresent(SDL_Renderer * renderer)
     gcmSetWaitFlip(data->context);
 
     waitFlip();
+
+    rsxFinish(data->context, 0);
+    rsxResetCommandBuffer(data->context);
 
     data->first_fb = false;
 
