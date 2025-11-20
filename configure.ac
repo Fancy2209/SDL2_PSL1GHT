@@ -2508,6 +2508,7 @@ AC_HELP_STRING([--enable-video-psl1ght], [use PSL1GHT video driver [[default=yes
         AC_DEFINE(SDL_VIDEO_RENDER_PSL1GHT, 1, [ ])
         SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c $srcdir/src/render/psl1ght/*.c"
         have_video=yes
+        SUMMARY_video="${SUMMARY_video} psl1ght"
     fi
 }
 
@@ -4546,6 +4547,7 @@ dnl BeOS support removed after SDL 2.0.1. Haiku still works.  --ryan.
             SOURCES="$SOURCES $srcdir/src/audio/psl1ght/*.c"
             EXTRA_LDFLAGS="$EXTRA_LDFLAGS -laudio"
             have_audio=yes
+            SUMMARY_audio="${SUMMARY_audio} psl1ght"
         fi
         ;;
     *-nacl|*-pnacl)

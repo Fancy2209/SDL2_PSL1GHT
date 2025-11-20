@@ -102,6 +102,8 @@ typedef struct
     SDL_Surface *screens[3];
     void *textures[3];
     gcmContextData *context; // Context to keep track of the RSX buffer.
+    Uint32 *initialCommandBuffer;
+    Uint32 commandBufferSize;
 } PSL1GHT_RenderData;
 
 typedef struct
@@ -162,6 +164,8 @@ PSL1GHT_CreateRenderer(SDL_Window *window, Uint32 flags)
 
     // Get a copy of the command buffer
     data->context = ((SDL_DeviceData*) display->device->driverdata)->_CommandBuffer;
+    data->initialCommandBuffer = data->context->current;
+    data->commandBufferSize = 1024 * 1024;
     data->current_screen = 0;
     data->first_fb = true;
 
@@ -785,31 +789,40 @@ PSL1GHT_RenderReadPixels(SDL_Renderer *renderer, const SDL_Rect *rect,
                              format, pixels, pitch);
 }
 
+static void _PSL1GHT_ResetCommandBuffer(SDL_Renderer * renderer)
+{
+    PSL1GHT_RenderData *data = (PSL1GHT_RenderData *) renderer->driverdata;
+	rsxFinish(data->context, 1);
+	u32 startoffs;
+	rsxAddressToOffset(data->initialCommandBuffer, &startoffs);
+	rsxSetJumpCommand(data->context, startoffs);
+
+	gcmControlRegister volatile *ctrl = gcmGetControlRegister();
+	ctrl->put = startoffs;
+	while (ctrl->get != startoffs) usleep(30);
+	
+	data->context->current = data->initialCommandBuffer;
+	data->context->begin   = data->initialCommandBuffer;
+	data->context->end     = data->context->begin + data->commandBufferSize;
+}
+
 static int
 PSL1GHT_RenderPresent(SDL_Renderer * renderer)
 {
     PSL1GHT_RenderData *data = (PSL1GHT_RenderData *) renderer->driverdata;
-
     rsxFinish(data->context, 0);
-    if (data->first_fb)
-    {
-        gcmResetFlipStatus();
-    }
+    if(!data->first_fb) waitFlip();
+    else gcmResetFlipStatus();
 
-    gcmSetFlip(data->context, data->current_screen);
+    gcmSetFlip(data->context,data->current_screen);
     rsxFlushBuffer(data->context);
 
     gcmSetWaitFlip(data->context);
 
-    waitFlip();
-
-    rsxFinish(data->context, 0);
-    rsxResetCommandBuffer(data->context);
+    data->current_screen ^= 1;
+    _PSL1GHT_ResetCommandBuffer(renderer);
 
     data->first_fb = false;
-
-    // Update the flipping chain, if any
-    data->current_screen = (data->current_screen + 1) % 2;
     return 0;
 }
 

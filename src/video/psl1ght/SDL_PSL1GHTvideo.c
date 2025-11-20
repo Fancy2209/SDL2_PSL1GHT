@@ -37,7 +37,6 @@
 #include "SDL_PSL1GHTvideo.h"
 #include "SDL_PSL1GHTevents_c.h"
 #include "SDL_PSL1GHTmodes_c.h"
-#include "SDL_PSL1GHTframebuffer_c.h"
 
 #include <malloc.h>
 #include <assert.h>
@@ -249,10 +248,6 @@ PSL1GHT_CreateDevice(void)
     device->IsScreenKeyboardShown = PSL1GHT_IsScreenKeyboardShown;
 
     device->PumpEvents = PSL1GHT_PumpEvents;
-
-    device->CreateWindowFramebuffer = SDL_PSL1GHT_CreateWindowFramebuffer;
-    device->UpdateWindowFramebuffer = SDL_PSL1GHT_UpdateWindowFramebuffer;
-    device->DestroyWindowFramebuffer = SDL_PSL1GHT_DestroyWindowFramebuffer;
 
     device->free = PSL1GHT_DeleteDevice;
 

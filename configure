@@ -26556,6 +26556,7 @@ printf "%s\n" "#define SDL_VIDEO_RENDER_PSL1GHT 1" >>confdefs.h
 
         SOURCES="$SOURCES $srcdir/src/video/psl1ght/*.c $srcdir/src/render/psl1ght/*.c"
         have_video=yes
+        SUMMARY_video="${SUMMARY_video} psl1ght"
     fi
 }
 
@@ -30283,6 +30284,7 @@ printf "%s\n" "#define SDL_TIMER_UNIX 1" >>confdefs.h
             SOURCES="$SOURCES $srcdir/src/audio/psl1ght/*.c"
             EXTRA_LDFLAGS="$EXTRA_LDFLAGS -laudio"
             have_audio=yes
+            SUMMARY_audio="${SUMMARY_audio} psl1ght"
         fi
         ;;
     *-nacl|*-pnacl)
